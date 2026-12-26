@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B192C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/PAYRakshak_icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>PayRakshak — Check Before You Pay</title>
+<meta name="description" content="Compare payment details with trusted supplier records and review suspicious links for common warning signs.">
+<style>
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#0B192C;--mute:#526079;--line:#dce3ee;
+  --act:#0B192C;--act-hover:#162b47;--on:#ffffff;
+  --green:#00A846;--green-bg:#e6f7ed;--green-ink:#075e2a;
+  --warn:#b42318;--wbg:#fef3f2;
+  --calm:#8a5a00;--cbg:#fff8e6;
+  --shadow:0 4px 18px rgba(11,25,44,.06);
+  --radius:14px;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0b1220;--card:#131d31;--ink:#eef3fb;--mute:#9fb0cc;--line:#26344f;
+  --act:#00C853;--act-hover:#00e05d;--on:#07190f;
+  --green:#00C853;--green-bg:#0d2e1c;--green-ink:#7ef0a8;
+  --warn:#ff9b9b;--wbg:#3b181b;
+  --calm:#ffd982;--cbg:#33260f;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2rem);
+}
+.app-header{
+  position:sticky;top:0;z-index:20;
+  background:var(--card);border-bottom:1px solid var(--line);
+  padding:.75rem 1rem;box-shadow:0 2px 10px rgba(11,25,44,.04);
+}
+.header-inner{
+  max-width:42rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+}
+.brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px;display:block}
+.brand-name{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.brand-name span{color:var(--green)}
+.header-actions{display:flex;align-items:center;gap:.5rem}
+.icon-btn{
+  background:transparent;color:var(--ink);border:1px solid var(--line);
+  border-radius:8px;padding:.4rem .6rem;font:inherit;font-size:.85rem;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;
+}
+.icon-btn:hover{background:var(--bg)}
+.profile-btn{
+  background:var(--act);color:var(--on);border:none;border-radius:999px;
+  padding:.42rem .85rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;
+}
+.profile-btn:hover{background:var(--act-hover)}
+main{max-width:42rem;margin:auto;padding:1rem}
+.hero{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.15rem 1.25rem;box-shadow:var(--shadow);margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+.hero h1{font-size:1.4rem;margin:0 0 .25rem;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--mute);font-size:.92rem}
+.status-pill{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.3rem .7rem;border-radius:999px;font-size:.8rem;font-weight:700;
+  background:var(--green-bg);color:var(--green-ink);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.tabs{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:.35rem;margin-bottom:1rem;
+}
+.tab{
+  background:transparent;color:var(--mute);border:0;border-radius:8px;
+  padding:.58rem .35rem;font:inherit;font-size:.84rem;font-weight:700;
+  cursor:pointer;transition:all .15s ease;text-align:center;
+}
+.tab.active{background:var(--act);color:var(--on);box-shadow:0 2px 8px rgba(11,25,44,.15)}
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+section.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.2rem;box-shadow:var(--shadow);margin-bottom:1rem;
+}
+h2{font-size:1.1rem;margin:0 0 .25rem}
+.sub{margin:0 0 .9rem;color:var(--mute);font-size:.88rem}
+label{display:block;margin-top:.75rem;margin-bottom:.25rem;font-weight:600;font-size:.88rem}
+input,select{
+  width:100%;padding:.68rem .8rem;font:inherit;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:9px;
+}
+input:focus,select:focus,button:focus-visible{outline:3px solid rgba(0,168,70,.35);outline-offset:1px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media (max-width:480px){.row-2{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(2,1fr)}}
+.btn-primary{
+  margin-top:1rem;width:100%;padding:.72rem 1rem;font:inherit;font-weight:700;
+  border:0;border-radius:10px;background:var(--act);color:var(--on);cursor:pointer;
+}
+.btn-primary:hover{background:var(--act-hover)}
+.btn-secondary{
+  margin-top:.55rem;padding:.55rem .85rem;font:inherit;font-size:.85rem;font-weight:600;
+  border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;
+}
+.btn-secondary:hover{background:var(--bg)}
+.btn-danger{
+  padding:.35rem .65rem;font:inherit;font-size:.78rem;font-weight:600;
+  border:1px solid var(--warn);border-radius:7px;background:transparent;color:var(--warn);cursor:pointer;
+}
+.result{
+  margin-top:.9rem;padding:.85rem 1rem;border-radius:10px;border-left:5px solid;
+  overflow-wrap:anywhere;font-size:.92rem;
+}
+.result.bad{color:var(--warn);background:var(--wbg);border-left-color:var(--warn)}
+.result.care{color:var(--calm);background:var(--cbg);border-left-color:var(--calm)}
+.result.good{color:var(--green-ink);background:var(--green-bg);border-left-color:var(--green)}
+.result ul{margin:.4rem 0 0;padding-left:1.2rem}
+.item-list{list-style:none;padding:0;margin:.75rem 0 0;display:flex;flex-direction:column;gap:.55rem}
+.item-card{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:.7rem .85rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);
+}
+.item-meta{font-size:.8rem;color:var(--mute);margin-top:.1rem}
+.badge{
+  display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.72rem;font-weight:700;
+  margin-right:.35rem;
+}
+.badge.good{background:var(--green-bg);color:var(--green-ink)}
+.badge.bad{background:var(--wbg);color:var(--warn)}
+.badge.care{background:var(--cbg);color:var(--calm)}
+.notice{
+  padding:.8rem .95rem;border:1px solid var(--line);border-radius:10px;
+  background:var(--cbg);color:var(--ink);font-size:.85rem;margin-top:1rem;
+}
+.notice strong{display:block;margin-bottom:.2rem}
+.install-banner{
+  display:none;align-items:center;justify-content:space-between;gap:.75rem;
+  background:var(--green-bg);color:var(--green-ink);border:1px solid var(--green);
+  border-radius:12px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.88rem;font-weight:600;
+}
+.install-banner button{
+  background:var(--green);color:#fff;border:0;border-radius:8px;padding:.45rem .8rem;
+  font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(11,25,44,.55);display:none;
+  align-items:center;justify-content:center;padding:1rem;z-index:50;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:100%;max-width:24rem;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:1.35rem;box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.modal h3{margin:0 0 .25rem;font-size:1.2rem}
+footer{margin:1.25rem 0 0;color:var(--mute);font-size:.8rem;text-align:center}
+.empty{color:var(--mute);font-size:.88rem;text-align:center;padding:1rem 0}
+.quick-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.chip{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:999px;padding:.25rem .65rem;font-size:.78rem;font-weight:600;cursor:pointer;
+}
+.chip:hover{border-color:var(--green)}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="PayRakshak home">
+      <img src="icons/PAYRakshak_icon.svg" alt="PayRakshak logo">
+      <div class="brand-name">PAY<span>Rakshak</span></div>
+    </a>
+    <div class="header-actions">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">Theme</button>
+      <button id="loginBtn" class="profile-btn" type="button">Sign In</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div id="installBanner" class="install-banner">
+    <span>Install PayRakshak on your device for quick offline checks</span>
+    <button id="installBtn" type="button">Install</button>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1 id="greeting">Check before you pay</h1>
+      <p>Verify supplier payment details and inspect suspicious links locally on your device.</p>
+    </div>
+    <div class="status-pill"><span class="dot"></span><span id="modeLabel">Guest Mode</span></div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="PayRakshak sections">
+    <button class="tab active" data-tab="payTab" role="tab" aria-selected="true">Check Payment</button>
+    <button class="tab" data-tab="linkTab" role="tab" aria-selected="false">Check Link</button>
+    <button class="tab" data-tab="suppliersTab" role="tab" aria-selected="false">Suppliers</button>
+    <button class="tab" data-tab="historyTab" role="tab" aria-selected="false">History</button>
+  </nav>
+
+  <!-- TAB 1: CHECK PAYMENT -->
+  <div id="payTab" class="panel active" role="tabpanel">
+    <section class="card">
+      <h2>Verify payment details</h2>
+      <p class="sub">Compare details you received with a trusted supplier you saved earlier.</p>
+      <label for="who">Who are you paying?</label>
+      <select id="who"></select>
+
+      <label for="cu">UPI ID you were given</label>
+      <input id="cu" autocapitalize="off" autocomplete="off" maxlength="100" placeholder="name@bank">
+
+      <div class="row-2">
+        <div>
+          <label for="ca">Last 4 account digits</label>
+          <input id="ca" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="1234">
+        </div>
+        <div>
+          <label for="ci">IFSC code</label>
+          <input id="ci" autocapitalize="characters" maxlength="11" autocomplete="off" placeholder="ABCD0123456">
+        </div>
+      </div>
+
+      <button id="pay" class="btn-primary" type="button">Check Details Now</button>
+      <div id="payOut" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- TAB 2: CHECK LINK -->
+  <div id="linkTab" class="panel" role="tabpanel">
+    <section class="card">
+      <h2>Inspect a suspicious link</h2>
+      <p class="sub">Paste a link here before opening it. It is checked locally for common scam patterns.</p>
+      <label for="url">Link URL</label>
+      <input id="url" autocapitalize="off" placeholder="https://example.com/kyc">
+      <div class="quick-chips">
+        <button class="chip" type="button" data-sample="http://sbi-kyc-update.bit.ly/verify">Try Scam Example</button>
+        <button class="chip" type="button" data-sample="https://www.npci.org.in/">Try Official Example</button>
+      </div>
+      <button id="link" class="btn-primary" type="button">Scan Link</button>
+      <div id="linkOut" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- TAB 3: TRUSTED SUPPLIERS -->
+  <div id="suppliersTab" class="panel" role="tabpanel">
+    <section class="card">
+      <h2>Save a trusted supplier</h2>
+      <p class="sub">Only save details you already confirmed. For safety, only the last 4 digits of an account are stored.</p>
+      <label for="sn">Supplier name</label>
+      <input id="sn" placeholder="e.g. Sharma Traders">
+
+      <div class="row-2">
+        <div>
+          <label for="sp">Known phone number</label>
+          <input id="sp" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="+91 9876543210">
+        </div>
+        <div>
+          <label for="su">UPI ID</label>
+          <input id="su" autocapitalize="off" autocomplete="off" maxlength="100" placeholder="name@bank">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="sa">Last 4 account digits</label>
+          <input id="sa" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="1234">
+        </div>
+        <div>
+          <label for="si">IFSC code</label>
+          <input id="si" autocapitalize="characters" maxlength="11" autocomplete="off" placeholder="ABCD0123456">
+        </div>
+      </div>
+
+      <button id="save" class="btn-primary" type="button">Save Trusted Supplier</button>
+      <div id="saveMsg" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Saved suppliers</h2>
+      <ul id="list" class="item-list"></ul>
+    </section>
+  </div>
+
+  <!-- TAB 4: CHECK HISTORY -->
+  <div id="historyTab" class="panel" role="tabpanel">
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">
+        <div>
+          <h2 style="margin:0">Recent checks</h2>
+          <p class="sub" style="margin:.15rem 0 0">Stored locally in this browser only.</p>
+        </div>
+        <button id="clearHistory" class="btn-secondary" type="button" style="margin:0">Clear</button>
+      </div>
+      <ul id="historyList" class="item-list"></ul>
+    </section>
+  </div>
+
+  <div class="notice" role="note">
+    <strong>Privacy &amp; Safety Reminder</strong>
+    Supplier records, profile name, and check history stay only in this browser on this device. Do not save full bank account numbers, OTPs, UPI PINs, or passwords. A clean check does not guarantee a request is genuine—always confirm payment changes by calling a number you already trust.
+  </div>
+
+  <footer>
+    <p>PayRakshak is an awareness tool, not a bank, payment service, or fraud-verification authority.</p>
+  </footer>
+</main>
+
+<!-- LOGIN / PROFILE MODAL -->
+<div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal">
+    <h3 id="loginTitle">Personalize PayRakshak</h3>
+    <p class="sub">Sign in locally to label your saved checks and trusted suppliers on this device. No data leaves your browser.</p>
+    <label for="userName">Your name</label>
+    <input id="userName" placeholder="e.g. Atharva" maxlength="40">
+    <label for="userPhone">Mobile number (optional)</label>
+    <input id="userPhone" type="tel" inputmode="tel" maxlength="16" placeholder="e.g. 7719927112">
+    <button id="confirmLogin" class="btn-primary" type="button">Save Profile &amp; Continue</button>
+    <button id="logoutBtn" class="btn-danger" type="button" style="width:100%;margin-top:.55rem;padding:.55rem;display:none">Sign Out (Guest Mode)</button>
+    <button id="closeModal" class="btn-secondary" type="button" style="width:100%">Cancel</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEYS={suppliers:'suppliers',history:'payrakshak_history',user:'payrakshak_user',theme:'payrakshak_theme'};
+
+let list=[], historyItems=[], user=null;
+function loadJSON(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??fallback}catch(e){return fallback}}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+
+list=loadJSON(KEYS.suppliers,[]);
+if(!Array.isArray(list)) list=[];
+list=list.map(s=>({...s,acc:String(s.acc||'').replace(/\D/g,'').slice(-4)}));
+saveJSON(KEYS.suppliers,list);
+
+historyItems=loadJSON(KEYS.history,[]);
+if(!Array.isArray(historyItems)) historyItems=[];
+
+user=loadJSON(KEYS.user,null);
+
+// Theme
+const savedTheme=localStorage.getItem(KEYS.theme);
+if(savedTheme) document.documentElement.setAttribute('data-theme',savedTheme);
+$('themeToggle').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',cur);
+  try{localStorage.setItem(KEYS.theme,cur)}catch(e){}
+};
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected','true');
+    $(btn.dataset.tab).classList.add('active');
+  };
+});
+
+// Profile / Login Modal
+function renderUser(){
+  if(user&&user.name){
+    $('greeting').textContent='Welcome back, '+user.name;
+    $('modeLabel').textContent='Protected Profile';
+    $('loginBtn').textContent=user.name;
+    $('logoutBtn').style.display='block';
+  }else{
+    $('greeting').textContent='Check before you pay';
+    $('modeLabel').textContent='Guest Mode';
+    $('loginBtn').textContent='Sign In';
+    $('logoutBtn').style.display='none';
+  }
+}
+$('loginBtn').onclick=()=>{
+  $('userName').value=user?.name||'';
+  $('userPhone').value=user?.phone||'';
+  $('loginModal').classList.add('open');
+};
+$('closeModal').onclick=()=>$('loginModal').classList.remove('open');
+$('loginModal').onclick=e=>{if(e.target===$('loginModal'))$('loginModal').classList.remove('open')};
+$('confirmLogin').onclick=()=>{
+  const name=$('userName').value.trim();
+  if(!name){$('userName').focus();return}
+  user={name,phone:$('userPhone').value.trim()};
+  saveJSON(KEYS.user,user);
+  renderUser();
+  $('loginModal').classList.remove('open');
+};
+$('logoutBtn').onclick=()=>{
+  user=null;
+  try{localStorage.removeItem(KEYS.user)}catch(e){}
+  renderUser();
+  $('loginModal').classList.remove('open');
+};
+
+// Helpers
+const norm=v=>v.trim().replace(/\s/g,'').toLowerCase();
+const validUpi=v=>!v||/^[a-z0-9._-]{2,256}@[a-z0-9.-]{2,64}$/i.test(v);
+const validIfsc=v=>!v||/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.toUpperCase());
+const validPhone=v=>!v||/^\+?[0-9 ()-]{7,16}$/.test(v);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+
+function show(box,tone,title,items){
+  const d=el('div','','result '+tone);
+  d.append(el('strong',title));
+  const u=el('ul');items.forEach(t=>u.append(el('li',t)));d.append(u);
+  $(box).replaceChildren(d);
+}
+function addHistory(type,target,status,label){
+  historyItems.unshift({type,target,status,label,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  historyItems=historyItems.slice(0,25);
+  saveJSON(KEYS.history,historyItems);
+  drawHistory();
+}
+function drawHistory(){
+  if(!historyItems.length){
+    $('historyList').replaceChildren(el('li','No checks yet. Verify a payment or scan a link to see it here.','empty'));
+    return;
+  }
+  $('historyList').replaceChildren(...historyItems.map(h=>{
+    const li=el('li','','item-card');
+    const left=el('div');
+    const top=el('div');
+    top.append(el('span',h.label,'badge '+h.status),el('strong',h.type+': '+h.target));
+    const meta=el('div','Checked at '+h.time,'item-meta');
+    left.append(top,meta);
+    li.append(left);
+    return li;
+  }));
+}
+$('clearHistory').onclick=()=>{
+  historyItems=[];saveJSON(KEYS.history,historyItems);drawHistory();
+};
+
+function drawSuppliers(){
+  if(!list.length){
+    $('list').replaceChildren(el('li','No trusted suppliers saved yet.','empty'));
+  }else{
+    $('list').replaceChildren(...list.map((s,i)=>{
+      const li=el('li','','item-card');
+      const left=el('div');
+      left.append(el('strong',s.name));
+      const parts=[s.upi,s.acc?'Acct ••'+s.acc:'',s.ifsc].filter(Boolean).join(' · ');
+      if(parts) left.append(el('div',parts,'item-meta'));
+      const b=el('button','Remove','btn-danger');
+      b.type='button';
+      b.onclick=()=>{list.splice(i,1);saveJSON(KEYS.suppliers,list);drawSuppliers();$('payOut').replaceChildren()};
+      li.append(left,b);
+      return li;
+    }));
+  }
+  $('who').replaceChildren(...(list.length?list.map((s,i)=>{const o=el('option',s.name);o.value=i;return o}):[el('option','Save a supplier first (Suppliers tab)')]));
+}
+
+$('save').onclick=()=>{
+  const s={name:$('sn').value.trim(),phone:$('sp').value.trim(),upi:norm($('su').value),acc:$('sa').value.replace(/\D/g,'').slice(-4),ifsc:$('si').value.trim().toUpperCase()};
+  if(!s.name||!(s.upi||s.acc||s.ifsc))return show('saveMsg','bad','Not saved',['Enter a supplier name and at least one payment detail.']);
+  if(!validUpi(s.upi))return show('saveMsg','bad','Not saved',['Enter a valid-looking UPI ID, such as name@bank.']);
+  if($('sa').value.trim()&&!/^\d{4}$/.test($('sa').value.trim()))return show('saveMsg','bad','Not saved',['Enter exactly the last 4 digits of the account number.']);
+  if(!validIfsc(s.ifsc))return show('saveMsg','bad','Not saved',['IFSC should contain 11 characters in the usual format, e.g. ABCD0123456.']);
+  if(!validPhone(s.phone))return show('saveMsg','bad','Not saved',['Check the phone number (7–16 digits, optional +).']);
+  list.push(s);const ok=saveJSON(KEYS.suppliers,list);drawSuppliers();
+  show('saveMsg',ok?'good':'bad',ok?'Supplier saved':'Could not save supplier',ok?[s.name,'Only the last 4 account digits are stored.']:['Browser storage may be unavailable or full.']);
+  ['sn','sp','su','sa','si'].forEach(i=>$(i).value='');
+};
+
+$('pay').onclick=()=>{
+  const s=list[$('who').value];
+  if(!s)return show('payOut','care','Nothing to compare with',['Switch to the Suppliers tab and save a trusted supplier first.']);
+  const given={upi:norm($('cu').value),acc:$('ca').value.replace(/\D/g,'').slice(-4),ifsc:$('ci').value.trim().toUpperCase()};
+  if(!validUpi(given.upi))return show('payOut','bad','Check the UPI ID',['Enter a valid-looking UPI ID, such as name@bank.']);
+  if($('ca').value.trim()&&!/^\d{4}$/.test($('ca').value.trim()))return show('payOut','bad','Check the account digits',['Enter exactly the last 4 digits.']);
+  if(!validIfsc(given.ifsc))return show('payOut','bad','Check the IFSC',['IFSC should contain 11 characters in the usual format, e.g. ABCD0123456.']);
+  const names={upi:'UPI ID',acc:'Last 4 account digits',ifsc:'IFSC'};
+  const bad=[],same=[];
+  for(const k in names){
+    if(!given[k])continue;
+    if(!s[k])bad.push(names[k]+' was never saved for this supplier.');
+    else if(s[k]!==given[k])bad.push(names[k]+' is different from the saved one.');
+    else same.push(names[k]+' matches the saved one.');
+  }
+  if(!bad.length&&!same.length)return show('payOut','care','Nothing to check',['Enter the details you were given.']);
+  const call='Call '+(s.phone||'a number you already had')+' to confirm. Do not use a number from the new message.';
+  const isBad=bad.length>0;
+  show('payOut',isBad?'bad':'good',isBad?'Stop. Do not pay yet.':'Details match — stay alert',[...bad,...same,isBad?call:'A match does not prove the request is real. If anything feels unusual, call first.','Account comparison checks only the last 4 digits; it is not proof of ownership.']);
+  addHistory('Payment',s.name,isBad?'bad':'good',isBad?'Mismatch':'Matched');
+};
+
+// Link checker
+const official=['paytm.com','phonepe.com','razorpay.com','sbi.co.in','onlinesbi.sbi','hdfcbank.com','icicibank.com','npci.org.in'];
+const brands=['paytm','phonepe','razorpay','sbi','hdfc','icici','npci','gpay'];
+const short=['bit.ly','tinyurl.com','t.co','cutt.ly','is.gd','rb.gy'];
+
+document.querySelectorAll('.chip').forEach(c=>{
+  c.onclick=()=>{$('url').value=c.dataset.sample;$('link').click()};
+});
+
+$('link').onclick=()=>{
+  const raw=$('url').value.trim();let u;
+  try{if(!raw||/\s/.test(raw))throw 0;u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:'https://'+raw);if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.'))throw 0}
+  catch(e){return show('linkOut','care','That does not look like a web link',['Paste the whole link, e.g. https://example.com'])}
+  const h=u.hostname.toLowerCase().replace(/\.$/,''),f=[];
+  const trusted=/\.(gov|bank)\.in$/.test(h)||official.some(d=>h===d||h.endsWith('.'+d));
+  if(/^http:\/\//i.test(raw))f.push('It uses http, so the connection is not encrypted.');
+  if(u.username||u.password)f.push('It has an @ trick that hides the real website.');
+  if(/^\d+(\.\d+){3}$/.test(h))f.push('It uses a number address instead of a website name.');
+  if(h.includes('xn--'))f.push('The name uses special characters that can imitate other letters.');
+  if(short.includes(h))f.push('It is a shortened link, so the destination is hidden.');
+  if(h.split('.').length>4)f.push('The website name has many parts.');
+  if(/\.apk$/i.test(u.pathname))f.push('It downloads an Android app. Do not install apps sent in messages.');
+  if(!trusted){
+    const parts=h.split(/[.-]/);
+    const hit=brands.find(b=>parts.some(p=>b==='sbi'?p===b:p.includes(b)));
+    if(hit)f.push('It mentions “'+hit+'” but is not on this page’s list of official addresses.');
+    if(/kyc|verify|reward|cashback|refund|lottery/i.test(h+u.pathname))f.push('It contains words often used in scam messages.');
+  }
+  const hasWarn=f.length>0;
+  show('linkOut',hasWarn?'bad':'good',hasWarn?'Warning signs found. Do not open it.':'No warning signs found',['Website host: '+h,...f,'Basic local pattern check only. Always treat unknown links carefully.']);
+  addHistory('Link',h,hasWarn?'bad':'good',hasWarn?'Risky':'Clear');
+};
+
+// PWA Install Prompt
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;$('installBanner').style.display='flex';
+});
+$('installBtn').onclick=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;$('installBanner').style.display='none';
+};
+
+renderUser();
+drawSuppliers();
+drawHistory();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Offline support unavailable:",err)));
+}
+</script>
+</body>
+</html>
